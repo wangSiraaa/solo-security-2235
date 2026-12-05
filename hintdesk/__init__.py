@@ -24,6 +24,9 @@ from .verify import ReplayReport, Verifier
 from .curator import (
     Curator, FulfilmentReport, PickupCheck, RoundOutcome,
 )
+from .groupclass import (
+    Commitment, DeskError, Emission, Group, TeachingDesk, audit_admission,
+)
 
 __all__ = [
     "ContentError", "Field", "Library", "Page", "Question", "Statement",
@@ -33,4 +36,6 @@ __all__ = [
     "BookletRouteAdapter", "OfficeRouteAdapter", "Station",
     "ReplayReport", "Verifier",
     "Curator", "FulfilmentReport", "PickupCheck", "RoundOutcome",
+    "Commitment", "DeskError", "Emission", "Group", "TeachingDesk",
+    "audit_admission",
 ]

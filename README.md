@@ -17,9 +17,12 @@ hintdesk/
   station.py   serves a reader; opens/continues receipts; keeps a hand-over ledger
   verify.py    independent replay under every hypothesis; cross-path agreement
   curator.py   intake (can a library back two useful pickups?) + round runner
-  cli.py       admit / menu / round / verify
+  groupclass.py teaching desk: slots, prepared continuations, seen-deduction,
+               entitlement gating, serial-numbered issuance (从号)
+  scenario.py  the 甲/乙 group-class arrangement and an extra-roster audit run
+  cli.py       admit / menu / round / verify / audit / class / group
 examples/      lantern.json, chain5.json, final_asym.json, twoways.json
-tests/         51 tests (content, engine, routes, verifier, acceptance)
+tests/         69 tests (content, engine, routes, verifier, acceptance, groupclass)
 ```
 
 Run the tests (no third-party deps; Python 3.10+):
@@ -34,6 +37,9 @@ Try the demo library:
 python3 -m hintdesk.cli admit  examples/lantern.json
 python3 -m hintdesk.cli round  examples/lantern.json --route booklet
 python3 -m hintdesk.cli verify examples/lantern.json --choices "现场可能是谁？,灯在哪间屋亮过？"
+python3 -m hintdesk.cli audit  examples/chain5.json
+python3 -m hintdesk.cli class  examples/lantern.json
+python3 -m hintdesk.cli group  examples/lantern.json
 ```
 
 ## The rules, in one place

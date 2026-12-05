@@ -4,6 +4,9 @@
     python -m hintdesk.cli menu    examples/lantern.json
     python -m hintdesk.cli round   examples/lantern.json --route booklet
     python -m hintdesk.cli verify  examples/lantern.json --choices "QX,QY"
+    python -m hintdesk.cli audit   examples/lantern.json
+    python -m hintdesk.cli class   examples/lantern.json [--withhold-content HEX] [--classroom-to-other] [--mode ...]
+    python -m hintdesk.cli group   examples/lantern.json
 
 Everything is offline and deterministic.
 """
@@ -14,9 +17,11 @@ import argparse
 import json
 import sys
 
+from . import scenario
 from .content import Library
 from .curator import Curator
 from .engine import Engine
+from .groupclass import audit_admission
 from .receipts import Receipt
 from .verify import Verifier
 
@@ -71,6 +76,34 @@ def cmd_verify(args):
     print(json.dumps(rep.summary(), ensure_ascii=False, indent=2))
 
 
+def cmd_audit(args):
+    lib = _load(args.library)
+    audit = audit_admission(lib)
+    if not args.show_inputs:
+        audit = {k: v for k, v in audit.items()
+                 if k in ("puzzle_id", "material", "fresh_candidates",
+                          "fresh_two_useful", "fresh_reason", "sample_ticket",
+                          "proves", "old_ticket_dead_ends")}
+    print(json.dumps(audit, ensure_ascii=False, indent=2))
+
+
+def cmd_class(args):
+    lib = _load(args.library)
+    withhold = [c for c in (args.withhold_content or "").split(",") if c]
+    rep = scenario.run_group_class(lib, withhold=withhold,
+                                   classroom_to_other=args.classroom_to_other,
+                                   mode=args.mode)
+    print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+    if not rep["opened"]:
+        sys.exit(1)
+
+
+def cmd_group(args):
+    lib = _load(args.library)
+    print(json.dumps(scenario.run_extra_group(lib), ensure_ascii=False,
+                     indent=2, default=str))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="hintdesk")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -85,6 +118,24 @@ def main(argv=None):
     v.add_argument("library")
     v.add_argument("--choices", required=True)
     v.set_defaults(fn=cmd_verify)
+
+    au = sub.add_parser("audit")
+    au.add_argument("library")
+    au.add_argument("--show-inputs", action="store_true")
+    au.set_defaults(fn=cmd_audit)
+
+    c = sub.add_parser("class")
+    c.add_argument("library")
+    c.add_argument("--withhold-content", default="",
+                   help="comma-separated page content digests to withhold")
+    c.add_argument("--classroom-to-other", action="store_true")
+    c.add_argument("--mode", choices=["on_arrival", "guarantee"],
+                   default="on_arrival")
+    c.set_defaults(fn=cmd_class)
+
+    g = sub.add_parser("group")
+    g.add_argument("library")
+    g.set_defaults(fn=cmd_group)
 
     args = p.parse_args(argv)
     args.fn(args)
